@@ -678,7 +678,11 @@ function CalculadoraEditor({
             <CardDescription>{ficha.frase ?? modeHint}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-5">
-            {recusa ? (
+            {colorMode === "multicolor" ? (
+              <p className="lavagem p-3 text-sm text-muted-foreground" data-testid="recusa-mesa">
+                {FRASE_VARIAS_CORES}
+              </p>
+            ) : recusa ? (
               <p className="lavagem p-3 text-sm text-muted-foreground" data-testid="recusa-mesa">
                 {recusa}
               </p>

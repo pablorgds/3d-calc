@@ -56,6 +56,12 @@ export function cliqueApagar(pendente: string | null, id: string): { pendente: s
   return { pendente: id, apagar: false }
 }
 
+export function aplicarCliqueApagar(lista: Filamento[], pendente: string | null, id: string) {
+  const passo = cliqueApagar(pendente, id)
+  if (!passo.apagar) return { pendente: passo.pendente, lista }
+  return { pendente: passo.pendente, lista: lista.filter((item) => item.id !== id) }
+}
+
 export function aplicarEscolha<T extends { name: string; hex: string; price: string }>(linha: T, filamento: Filamento): T {
   return { ...linha, name: filamento.name, hex: filamento.hex, price: filamento.price }
 }

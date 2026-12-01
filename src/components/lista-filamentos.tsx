@@ -10,7 +10,7 @@ import { apagarFilamento, gravarFilamento } from "@/lib/filamento"
 import {
   FILAMENTO_HEX_INICIAL,
   FRASE_FILAMENTO_VAZIO,
-  cliqueApagar,
+  aplicarCliqueApagar,
   podeGravarFilamento,
   type Filamento,
 } from "@/lib/filamento-store"
@@ -232,9 +232,9 @@ export function ListaFilamentos() {
   }
 
   function aoApagar(id: string) {
-    const passo = cliqueApagar(pendente, id)
+    const passo = aplicarCliqueApagar(leitura.filaments, pendente, id)
     setPendente(passo.pendente)
-    if (passo.apagar) void apagarFilamento(id)
+    if (passo.lista.every((item) => item.id !== id)) void apagarFilamento(id)
   }
 
   return (

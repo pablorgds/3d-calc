@@ -6,7 +6,7 @@ import type { Filamento } from "./filamento-store.ts"
 const { calculate, draftToCalcInput } = await import("./custo.ts")
 const {
   aplicarEscolha,
-  cliqueApagar,
+  aplicarCliqueApagar,
   digitarEstaCor,
   escolherDaLista,
   gravarNaLista,
@@ -72,15 +72,22 @@ test("filamento ordem pt-BR", () => {
 })
 
 test("primeiro apagar filamento", () => {
-  const passo = cliqueApagar(null, "f")
-  assert.equal(passo.apagar, false)
+  const lista = [item({ id: "f", name: "PLA preto", price: "80" })]
+  const passo = aplicarCliqueApagar(lista, null, "f")
   assert.equal(passo.pendente, "f")
+  assert.equal(passo.lista.length, 1)
+  assert.equal(passo.lista[0]?.id, "f")
+  assert.equal(passo.lista[0]?.name, "PLA preto")
+  assert.equal(passo.lista[0]?.price, "80")
 })
 
 test("confirmar apagar filamento", () => {
-  const passo = cliqueApagar("f", "f")
-  assert.equal(passo.apagar, true)
+  const lista = [item({ id: "f", name: "PLA preto", price: "80" })]
+  const primeiro = aplicarCliqueApagar(lista, null, "f")
+  const passo = aplicarCliqueApagar(primeiro.lista, primeiro.pendente, "f")
   assert.equal(passo.pendente, null)
+  assert.equal(passo.lista.length, 0)
+  assert.equal(passo.lista.some((filamento) => filamento.id === "f"), false)
 })
 
 test("escolha copia sem marca", () => {

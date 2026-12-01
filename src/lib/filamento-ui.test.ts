@@ -26,8 +26,10 @@ test("nav comum filamentos", () => {
 
 test("nav admin filamentos", () => {
   const header = fonte("src/components/site-header.tsx")
-  assert.match(header, /href: "\/filamentos", label: "Filamentos"/)
-  assert.match(header, /admin \? \[\.\.\.navBase, \{ href: "\/usuarios", label: "Usuários" \}\] : navBase/)
+  assert.match(
+    header,
+    /href: "\/", label: "Calculadora"[\s\S]*href: "\/projetos", label: "Projetos"[\s\S]*href: "\/filamentos", label: "Filamentos"[\s\S]*href: "\/configuracoes", label: "Configurações"[\s\S]*admin \? \[\.\.\.navBase, \{ href: "\/usuarios", label: "Usuários" \}\] : navBase/
+  )
 })
 
 test("frase lista vazia", () => {
@@ -79,7 +81,10 @@ test("mesa aponta filamentos", () => {
 
 test("frase mesa varias cores", () => {
   assert.equal(FRASE_VARIAS_CORES, "Esta impressão tem várias cores num tempo só. A mesa leva uma cor.")
-  assert.match(fonte("src/components/calculadora.tsx"), /setRecusa\(FRASE_VARIAS_CORES\)/)
+  assert.match(
+    fonte("src/components/calculadora.tsx"),
+    /colorMode === "multicolor" \? \(\s*<p[^>]*>\s*\{FRASE_VARIAS_CORES\}\s*<\/p>/
+  )
 })
 
 test("mesa sem controle multicolor", () => {
