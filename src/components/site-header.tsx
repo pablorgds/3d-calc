@@ -7,6 +7,7 @@ import { BotaoSair } from "@/components/botao-sair"
 const navBase = [
   { href: "/", label: "Calculadora" },
   { href: "/projetos", label: "Projetos" },
+  { href: "/filamentos", label: "Filamentos" },
   { href: "/configuracoes", label: "Configurações" },
 ]
 

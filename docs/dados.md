@@ -1,6 +1,6 @@
 # Dados no banco
 
-Impressoras e projetos ficam no Postgres do volume `custo-chapa-pg`. Cada conta tem as próprias impressoras e os próprios projetos. O navegador ainda guarda as chaves `custo-chapa-impressora` e `custo-chapa-projetos`; a primeira leitura autenticada de `pablorgds@gmail.com` copia as duas para o Postgres só enquanto essa conta ainda é a semente.
+Impressoras e projetos ficam no Postgres do volume `custo-chapa-pg`. Cada conta tem as próprias impressoras, os próprios projetos e os próprios filamentos. O navegador ainda guarda as chaves `custo-chapa-impressora` e `custo-chapa-projetos`; a primeira leitura autenticada de `pablorgds@gmail.com` copia as duas para o Postgres só enquanto essa conta ainda é a semente.
 
 | Chave | Arquivo puro | Adaptador |
 | --- | --- | --- |
@@ -10,6 +10,10 @@ Impressoras e projetos ficam no Postgres do volume `custo-chapa-pg`. Cada conta 
 `impressora.ts` e `projetos.ts` entregam a leitura e a gravação ao processo do app, que persiste no Postgres. A primeira pintura mostra “Lendo impressoras e projetos.” até essa leitura voltar.
 
 Números de impressora e de projeto ficam em string, do jeito que foram digitados. A conta só acontece na leitura.
+
+## Filamentos
+
+O filamento não tem chave no navegador e não entra no JSON da impressora nem no do projeto. A tabela guarda nome, amostra, preço pago e marca. A cor e a mesa ficam com o texto copiado na escolha. A versão do JSON da impressora continua `3` e a do projeto continua `1`.
 
 ## Impressoras
 

@@ -3,6 +3,7 @@
 import { cookies } from "next/headers"
 import { tokenDoCookie } from "./acesso"
 import { abrirBancoDoAmbiente, comConta, type Resultado } from "./banco"
+import type { Filamento } from "./filamento-store"
 import type { Printer } from "./impressora-store"
 import type { Project } from "./projetos-store"
 
@@ -38,6 +39,14 @@ export async function duplicarProjetoNoBanco(id: string, novoId: string, now: nu
 
 export async function apagarProjetoNoBanco(id: string) {
   return naConta(() => abrirBancoDoAmbiente().apagarProjeto(id))
+}
+
+export async function gravarFilamentoNoBanco(item: Filamento) {
+  return naConta(() => abrirBancoDoAmbiente().gravarFilamento(item))
+}
+
+export async function apagarFilamentoNoBanco(id: string) {
+  return naConta(() => abrirBancoDoAmbiente().apagarFilamento(id))
 }
 
 export async function adicionarImpressoraNoBanco(id: string) {

@@ -22,6 +22,7 @@ import {
   type EntryMode,
   type MesaDraft,
 } from "@/lib/custo"
+import { aplicarEscolha, escolherDaLista, mostraControleFilamentoMesa, OPCAO_DIGITAR, ROTULO_FILAMENTO, rotuloFilamento, type Filamento } from "@/lib/filamento-store"
 import { setActivePrinter, useLeitura, usePrinterStore } from "@/lib/impressora"
 import { activePrinterOf } from "@/lib/impressora-store"
 import { addMesa as gravarMesa, removeMesa as apagarMesa, writeProject, type Project } from "@/lib/projetos"
@@ -63,8 +64,52 @@ function showGrams(value: Amount) {
   return value === null ? "—" : formatGrams(value)
 }
 
+function ControleFilamento({
+  id,
+  filamentos,
+  onEscolher,
+}: {
+  id: string
+  filamentos: Filamento[]
+  onEscolher: (filamento: Filamento) => void
+}) {
+  if (filamentos.length === 0) {
+    return (
+      <p className="campo">
+        <Label htmlFor={id}>{ROTULO_FILAMENTO}</Label>
+        <Link id={id} href="/filamentos" className="inline-flex h-11 items-center underline underline-offset-2" data-testid={id}>
+          {ROTULO_FILAMENTO}
+        </Link>
+      </p>
+    )
+  }
+  return (
+    <div className="campo">
+      <Label htmlFor={id}>{ROTULO_FILAMENTO}</Label>
+      <select
+        id={id}
+        data-testid={id}
+        value=""
+        onChange={(event) => {
+          const escolhido = escolherDaLista(filamentos, event.target.value)
+          if (escolhido) onEscolher(escolhido)
+        }}
+        className="h-11 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+      >
+        <option value="">{OPCAO_DIGITAR}</option>
+        {filamentos.map((item) => (
+          <option key={item.id} value={item.id}>
+            {rotuloFilamento(item)}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 function ColorEditor({
   color,
+  filamentos,
   onChange,
   onRemove,
   priceError,
@@ -72,6 +117,7 @@ function ColorEditor({
   showGrams,
 }: {
   color: ColorDraft
+  filamentos: Filamento[]
   onChange: (id: string, patch: Partial<ColorDraft>) => void
   onRemove: (id: string) => void
   priceError: string | null
@@ -80,6 +126,14 @@ function ColorEditor({
 }) {
   return (
     <div className="grid gap-3 rounded-lg border p-3" data-testid={`cor-${color.id}`}>
+      <ControleFilamento
+        id={`cor-filamento-${color.id}`}
+        filamentos={filamentos}
+        onEscolher={(filamento) => {
+          const copia = aplicarEscolha(color, filamento)
+          onChange(color.id, { name: copia.name, hex: copia.hex, price: copia.price })
+        }}
+      />
       <div className="flex items-end gap-3">
         <div className="campo">
           <Label htmlFor={`${color.id}-hex`}>Cor</Label>
@@ -185,6 +239,7 @@ export function Calculadora({ projectId, ausente = false }: { projectId: string 
       initial={project}
       missing={projectId !== null && project === null}
       tipo={tipo}
+      filamentosCarregados={leitura.filaments}
     />
   )
 }
@@ -194,11 +249,13 @@ function CalculadoraEditor({
   initial,
   missing,
   tipo,
+  filamentosCarregados,
 }: {
   projectId: string | null
   initial: Project | null
   missing: boolean
   tipo: TipoMontagem
+  filamentosCarregados: Filamento[]
 }) {
   const router = useRouter()
   const printerStore = usePrinterStore()
@@ -221,6 +278,7 @@ function CalculadoraEditor({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [textoSelecionavel, setTextoSelecionavel] = useState<string | null>(null)
   const [copiou, setCopiou] = useState(false)
+  const [filamentos] = useState(filamentosCarregados)
 
   useEffect(() => {
     const printerId = initial?.printerId
@@ -691,6 +749,17 @@ function CalculadoraEditor({
                 />
                 {mesas.map((mesa) => (
                   <div key={mesa.id} className="grid gap-3 rounded-lg border p-3" data-testid={`mesa-${mesa.id}`}>
+                    {mostraControleFilamentoMesa(colorMode) ? (
+                      <ControleFilamento
+                        id={`mesa-filamento-${mesa.id}`}
+                        filamentos={filamentos}
+                        onEscolher={(filamento) => {
+                          setMesas((current) =>
+                            current.map((item) => (item.id === mesa.id ? aplicarEscolha(item, filamento) : item))
+                          )
+                        }}
+                      />
+                    ) : null}
                     <div className="flex items-end gap-3">
                       <div className="campo">
                         <Label htmlFor={`${mesa.id}-hex`}>Cor</Label>
@@ -888,6 +957,7 @@ function CalculadoraEditor({
                   >
                     <ColorEditor
                       color={color}
+                      filamentos={filamentos}
                       onChange={updateColor}
                       onRemove={removeColor}
                       showGrams={colorMode === "multicolor"}

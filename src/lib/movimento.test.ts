@@ -82,6 +82,7 @@ test("troca de rota em 200ms", () => {
   const rotas = [
     ["/", "src/app/page.tsx"],
     ["/projetos", "src/app/projetos/page.tsx"],
+    ["/filamentos", "src/app/filamentos/page.tsx"],
     ["/configuracoes", "src/app/configuracoes/page.tsx"],
   ]
   for (const [rota, arquivo] of rotas) {

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { FRASE_APAGAR_CONTA } from "@/lib/vistas"
 
 export function ListaUsuarios({ emails, aviso }: { emails: string[]; aviso: string | null }) {
   const [senhaDe, setSenhaDe] = useState<string | null>(null)
@@ -87,7 +88,7 @@ export function ListaUsuarios({ emails, aviso }: { emails: string[]; aviso: stri
                 <form method="post" action="/sessao" className="grid gap-3">
                   <input type="hidden" name="acao" value="apagar" />
                   <input type="hidden" name="email" value={email} />
-                  <p className="text-sm text-muted-foreground">Apagar tira as impressoras e os projetos desta conta.</p>
+                  <p className="text-sm text-muted-foreground">{FRASE_APAGAR_CONTA}</p>
                   <div className="flex flex-wrap gap-2">
                     <button type="submit" className="btn-destructive h-11 px-3">
                       Apagar conta

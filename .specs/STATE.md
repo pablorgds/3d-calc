@@ -20,9 +20,9 @@
 ## Handoff
 
 **Feature**: filamento
-**Where**: Plan approved. `.specs/features/filamento/checks.md` written, profile light, 45 checks. No app code yet.
+**Where**: Built on `cursor/filamento-plano-7e0b`. 45 checks marked done. Catalog, copy on cor and mesa, account delete.
 **In progress**: none
-**Next step**: one builder implements S1, then S2, then S3 against the checks
+**Next step**: independent verifier over the feature range, then `validate_verification.py`
 **Blockers**: none
 **Uncommitted**: none
 **Branch**: cursor/filamento-plano-7e0b

@@ -8,6 +8,7 @@ import { promisify } from "node:util"
 import { Client } from "pg"
 import { calculate, draftToCalcInput, type MesaDraft } from "./custo.ts"
 import { serializePrinterStore, type PrinterStore } from "./impressora-store.ts"
+import type { Filamento } from "./filamento-store.ts"
 import type { Project } from "./projetos-store.ts"
 
 const { idAoSalvar, serializeProjects } = await import("./projetos-store.ts")
@@ -44,8 +45,12 @@ function bancoProva() {
 }
 
 type Resultado =
-  | { status: "ok"; printers: PrinterStore; projects: Project[] }
+  | { status: "ok"; printers: PrinterStore; projects: Project[]; filaments: Filamento[] }
   | { status: "erro" }
+
+function filamento(overrides: Partial<Filamento> = {}): Filamento {
+  return { id: "f1", name: "PLA preto", hex: "#111111", price: "80", brand: "", ...overrides }
+}
 
 const exec = promisify(execFile)
 const root = path.resolve(import.meta.dirname, "../..")
@@ -165,7 +170,7 @@ test.describe("banco", { concurrency: 1 }, () => {
         await client.query("DROP TRIGGER IF EXISTS rejeita_mesa ON mesa")
         await client.query("DROP TRIGGER IF EXISTS rejeita_conta_nova ON impressora")
         await client.query("DROP TRIGGER IF EXISTS rejeita_coeficiente ON impressora")
-        await client.query("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, conta")
+        await client.query("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, filamento, conta")
       }
     } finally {
       await client.end()
@@ -1214,7 +1219,7 @@ $$`)
   })
 
   test("primeira conta fica com as linhas", async () => {
-    await sql("DROP TABLE IF EXISTS sessao, impressora_ativa, cor, mesa, projeto, impressora, conta CASCADE")
+    await sql("DROP TABLE IF EXISTS sessao, impressora_ativa, cor, mesa, projeto, impressora, filamento, conta CASCADE")
     await sql(
       `CREATE TABLE impressora (
          id text PRIMARY KEY,
@@ -1300,7 +1305,7 @@ $$`)
   })
 
   test("mesa e cor seguem o projeto", async () => {
-    await sql("DROP TABLE IF EXISTS sessao, impressora_ativa, cor, mesa, projeto, impressora, conta CASCADE")
+    await sql("DROP TABLE IF EXISTS sessao, impressora_ativa, cor, mesa, projeto, impressora, filamento, conta CASCADE")
     await sql(
       `CREATE TABLE impressora (
          id text PRIMARY KEY, name text NOT NULL, watts text NOT NULL, energy_price text NOT NULL,
@@ -1354,7 +1359,7 @@ $$`)
 
   test("senha admin ausente vazia ou curta", async () => {
     for (const senha of [undefined, "", "1234567"] as const) {
-      await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, conta")
+      await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, filamento, conta")
       const resultado = await abrirBanco(url).garantirPrimeiraConta(senha)
       assert.equal(resultado.status, "senha-ruim")
       const n = await sql<{ n: number }>("SELECT count(*)::int AS n FROM conta")
@@ -2078,5 +2083,146 @@ $$`)
     assert.equal(colunas.rows[0]?.data_type, "text")
     assert.equal(colunas.rows[0]?.is_nullable, "NO")
     assert.match(colunas.rows[0]?.column_default ?? "", /''/)
+  })
+
+  test("filamento quatro textos isolado", async () => {
+    const outra = await abrirBanco(url).criarConta("outra@example.com", "senha-oito")
+    assert.equal(outra.status, "criada")
+    if (outra.status !== "criada") return
+    ok(await comConta(contaIdProva, () => abrirBanco(url).gravarFilamento(filamento())))
+    const meu = ok(await comConta(contaIdProva, () => abrirBanco(url).ler()))
+    assert.deepEqual(meu.filaments[0], filamento())
+    const deles = ok(await comConta(outra.id, () => abrirBanco(url).ler()))
+    assert.equal(deles.filaments.some((item) => item.id === "f1"), false)
+  })
+
+  test("filamento preco zero", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ price: "0" })))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments[0]?.price, "0")
+  })
+
+  test("filamento preco virgula", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ price: "1,5" })))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments[0]?.price, "1,5")
+  })
+
+  test("filamento mesmo id", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ price: "80" })))
+    ok(await bancoProva().gravarFilamento(filamento({ price: "90" })))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments.length, 1)
+    assert.equal(lido.filaments[0]?.price, "90")
+  })
+
+  test("filamento apaga um grava outro", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ id: "a", price: "80" })))
+    ok(await bancoProva().gravarFilamento(filamento({ id: "c", name: "PETG", price: "70" })))
+    ok(await bancoProva().apagarFilamento("a"))
+    ok(await bancoProva().gravarFilamento(filamento({ id: "b", price: "90" })))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments.some((item) => item.id === "a"), false)
+    assert.equal(lido.filaments.find((item) => item.id === "b")?.price, "90")
+    assert.equal(lido.filaments.find((item) => item.id === "c")?.price, "70")
+  })
+
+  test("filamento ultimo apagado", async () => {
+    ok(await bancoProva().gravarFilamento(filamento()))
+    ok(await bancoProva().apagarFilamento("f1"))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments.length, 0)
+  })
+
+  test("filamento muda preco cor fica", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ price: "80" })))
+    ok(await bancoProva().gravarProjeto(projeto({ colors: [{ id: "c1", name: "PLA preto", hex: "#111111", price: "80", grams: "40" }] })))
+    ok(await bancoProva().gravarFilamento(filamento({ price: "90" })))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments[0]?.price, "90")
+    assert.equal(lido.projects[0]?.colors[0]?.price, "80")
+  })
+
+  test("filamento apagado cor fica", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ price: "80" })))
+    ok(await bancoProva().gravarProjeto(projeto({ colors: [{ id: "c1", name: "PLA preto", hex: "#111111", price: "80", grams: "40" }] })))
+    ok(await bancoProva().apagarFilamento("f1"))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments.length, 0)
+    assert.equal(lido.projects[0]?.colors[0]?.price, "80")
+  })
+
+  test("admin nao le filamento", async () => {
+    const outra = await abrirBanco(url).criarConta("outra@example.com", "senha-oito")
+    assert.equal(outra.status, "criada")
+    if (outra.status !== "criada") return
+    ok(await comConta(outra.id, () => abrirBanco(url).gravarFilamento(filamento({ id: "alheio" }))))
+    const lido = ok(await comConta(contaIdProva, () => abrirBanco(url).ler()))
+    assert.equal(lido.filaments.some((item) => item.id === "alheio"), false)
+  })
+
+  test("apagar conta leva filamento", async () => {
+    const outra = await abrirBanco(url).criarConta("outra@example.com", "senha-oito")
+    assert.equal(outra.status, "criada")
+    if (outra.status !== "criada") return
+    ok(await comConta(outra.id, () => abrirBanco(url).gravarFilamento(filamento({ id: "f" }))))
+    ok(await comConta(contaIdProva, () => abrirBanco(url).gravarFilamento(filamento({ id: "meu" }))))
+    assert.equal((await abrirBanco(url).apagarConta(contaIdProva, "outra@example.com")).status, "apagada")
+    const foi = await sql<{ n: number }>("SELECT count(*)::int AS n FROM filamento WHERE id = 'f'")
+    const ficou = await sql<{ n: number }>("SELECT count(*)::int AS n FROM filamento WHERE id = 'meu'")
+    assert.equal(Number(foi.rows[0]?.n), 0)
+    assert.equal(Number(ficou.rows[0]?.n), 1)
+  })
+
+  test("conta com filamento nao sai", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ id: "f" })))
+    await sql("DELETE FROM projeto WHERE conta_id = $1", [contaIdProva])
+    await sql("DELETE FROM impressora_ativa WHERE conta_id = $1", [contaIdProva])
+    await sql("DELETE FROM impressora WHERE conta_id = $1", [contaIdProva])
+    await assert.rejects(() => sql("DELETE FROM conta WHERE id = $1", [contaIdProva]))
+    const ficou = await sql<{ n: number }>("SELECT count(*)::int AS n FROM filamento WHERE id = 'f'")
+    assert.equal(Number(ficou.rows[0]?.n), 1)
+  })
+
+  test("filamento sem ligacao", async () => {
+    ok(await bancoProva().ler())
+    const colunas = await sql<{ column_name: string }>(
+      "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'filamento'"
+    )
+    assert.deepEqual(colunas.rows.map((row) => row.column_name).sort(), ["brand", "conta_id", "hex", "id", "name", "price"])
+    const ligacao = await sql<{ column_name: string }>(
+      `SELECT column_name FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name IN ('cor', 'mesa', 'projeto') AND column_name = 'filamento_id'`
+    )
+    assert.equal(ligacao.rows.length, 0)
+    const chaves = await sql<{ def: string }>(
+      "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conrelid = 'filamento'::regclass"
+    )
+    const texto = chaves.rows.map((row) => row.def).join("\n")
+    assert.match(texto, /PRIMARY KEY \(conta_id, id\)/)
+    assert.match(texto, /FOREIGN KEY \(conta_id\) REFERENCES conta\(id\)/)
+    assert.equal(texto.includes("ON DELETE CASCADE"), false)
+    assert.equal(texto.includes("grams"), false)
+  })
+
+  test("cor antiga sem filamento", async () => {
+    ok(await bancoProva().gravarProjeto(projeto({ colors: [{ id: "c1", name: "PLA", hex: "#111111", price: "90", grams: "40" }] })))
+    const lido = ok(await bancoProva().ler())
+    assert.equal(lido.filaments.length, 0)
+    assert.equal(lido.projects[0]?.colors[0]?.price, "90")
+  })
+
+  test("duplicar nao rele filamento", async () => {
+    ok(await bancoProva().gravarFilamento(filamento({ price: "100" })))
+    ok(
+      await bancoProva().gravarProjeto(
+        projeto({ colors: [{ id: "c1", name: "PLA preto", hex: "#111111", price: "80", grams: "40" }] })
+      )
+    )
+    ok(await bancoProva().duplicarProjeto("p1", "p2", 99))
+    const lido = ok(await bancoProva().ler())
+    const copia = lido.projects.find((item) => item.id === "p2")
+    assert.equal(copia?.colors[0]?.price, "80")
+    assert.equal(lido.filaments[0]?.price, "100")
   })
 })
