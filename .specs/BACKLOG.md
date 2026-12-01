@@ -68,9 +68,9 @@ Quando isto chegar, a pessoa tira do projeto um orçamento em PDF ou em texto, c
 
 A conta não muda. O arquivo é uma leitura do total da hora em que foi gerado.
 
-Fora deste item, até alguém pedir: envio por e-mail ou mensagem, e modelo com logo.
+Fora deste item, até alguém pedir: envio por e-mail, e modelo com logo. Envio por WhatsApp ficou de fora em 2026-12-01.
 
-Decidido no desenho: o texto leva a tarifa da hora da cópia e não grava o total. PDF fica de fora. Envio por mensagem está em [Pausado](#pausado).
+Decidido no desenho: o texto leva a tarifa da hora da cópia e não grava o total. PDF fica de fora. O dono ficou com copiar o orçamento; ver [Fora](#fora).
 
 ### Impressão falha
 
@@ -167,6 +167,6 @@ Não eram títulos deste arquivo. Já saíram no `main`.
 - Coeficiente — a precificação inteira está no item [Impressão falha](#impressão-falha), acima. Desenho e feature já citados lá.
 - ux-calculadora — feature [ux-calculadora](features/ux-calculadora/verification.md) verificada. Resultado que acompanha a rolagem, retorno ao copiar o orçamento, nome / cliente / telefone antes da impressora, e o coeficiente que não grava o dígito do meio quando a pessoa digita rápido.
 
-## Pausado
+## Fora
 
-- Envio WhatsApp (Evolution) — pausado pelo dono em 2026-10-28. Copiar o orçamento basta. O desenho ficou na máquina de quem planejou; não está neste repositório e não está na fila. O plano da ux-calculadora citou esse envio como fatia seguinte.
+- Envio WhatsApp (Evolution) — fora em 2026-12-01. O dono ficou com “Copiar orçamento”. O desenho não está neste repositório e não entra na fila.

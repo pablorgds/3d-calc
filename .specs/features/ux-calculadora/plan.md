@@ -113,7 +113,7 @@ Nome, cliente e telefone ficam no começo do formulário do projeto.
 
 | Excluded | Why |
 | --- | --- |
-| Envio WhatsApp / Evolution | `.design/envio.md` - feature seguinte |
+| Envio WhatsApp / Evolution | fora em 2026-12-01: copiar orçamento basta |
 | Cadastro de estoque de filamentos | backlog |
 | Mudança na fórmula ou no texto do cliente do orçamento | AD-010 already sets both |
 | Sticky / UX da lista de projetos | dono não pediu nesta rodada |
