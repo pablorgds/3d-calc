@@ -20,9 +20,9 @@
 ## Handoff
 
 **Feature**: filamento
-**Where**: Built on `cursor/filamento-plano-7e0b`. 45 checks marked done. Catalog, copy on cor and mesa, account delete.
+**Where**: Verified. `.specs/features/filamento/verification.md` PASS, 45/45, profile light, range `2e74a30..650bcd1`.
 **In progress**: none
-**Next step**: independent verifier over the feature range, then `validate_verification.py`
+**Next step**: none
 **Blockers**: none
 **Uncommitted**: none
 **Branch**: cursor/filamento-plano-7e0b
