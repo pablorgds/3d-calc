@@ -11,7 +11,7 @@ Precificação de impressão 3D neste computador. A calculadora pede a conta. O 
 ## Ao alterar o código
 
 - Texto da interface em português, no tom do README: concreto, sobre peça, lote, impressora e tarifa.
-- A conta pura fica em `src/lib/custo.ts` e em `src/lib/*-store.ts`, sem React e sem `window`. `impressora.ts` e `projetos.ts` leem e gravam pelo servidor. `custo.ts`, `impressora-store.ts` e `projetos-store.ts` continuam sem o driver do banco.
+- A conta pura fica em `src/lib/custo.ts` e em `src/lib/*-store.ts`, sem React e sem `window`. `impressora.ts` e `projetos.ts` leem e gravam pelo servidor. `custo.ts`, `impressora-store.ts` e `projetos-store.ts` continuam sem o driver do banco. `filamento.ts` também lê e grava pelo servidor. `filamento-store.ts` continua sem o driver do banco.
 - Páginas em `src/app` são server components finos. Interação fica em `src/components`.
 - Mudança na conta ou no JSON gravado precisa de teste em `src/lib/*.test.ts`. Esses arquivos estão fora do `tsconfig` e rodam com `node --experimental-strip-types --test src/lib/*.test.ts`.
 - Antes de usar uma API do Next, leia o guia em `node_modules/next/dist/docs/`. O bloco abaixo é reescrito pelo `next dev`; deixe-o como está.

@@ -2,11 +2,12 @@
 
 import { cookies } from "next/headers"
 import { tokenDoCookie } from "./acesso"
-import { abrirBancoDoAmbiente, comConta, type Resultado } from "./banco"
+import { abrirBancoDoAmbiente, comConta, type Resultado, type ResultadoFilamento } from "./banco"
+import type { Filamento } from "./filamento-store"
 import type { Printer } from "./impressora-store"
 import type { Project } from "./projetos-store"
 
-async function naConta<T extends Resultado | { status: "rejeitado" } | { status: "recusado" }>(
+async function naConta<T extends Resultado | ResultadoFilamento | { status: "rejeitado" } | { status: "recusado" }>(
   fn: () => Promise<T>
 ): Promise<T | { status: "erro" }> {
   const token = tokenDoCookie((await cookies()).toString())
@@ -58,4 +59,16 @@ export async function marcarImpressoraNoBanco(id: string) {
 
 export async function marcarImpressoraDoProjeto(projectId: string) {
   return naConta(() => abrirBancoDoAmbiente().marcarImpressoraDoProjeto(projectId))
+}
+
+export async function listarFilamentosNoBanco() {
+  return naConta(() => abrirBancoDoAmbiente().listarFilamentos())
+}
+
+export async function gravarFilamentoNoBanco(filamento: Filamento) {
+  return naConta(() => abrirBancoDoAmbiente().gravarFilamento(filamento))
+}
+
+export async function apagarFilamentoNoBanco(id: string) {
+  return naConta(() => abrirBancoDoAmbiente().apagarFilamento(id))
 }

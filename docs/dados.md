@@ -1,11 +1,12 @@
 # Dados no banco
 
-Impressoras e projetos ficam no Postgres do volume `custo-chapa-pg`. Cada conta tem as próprias impressoras e os próprios projetos. O navegador ainda guarda as chaves `custo-chapa-impressora` e `custo-chapa-projetos`; a primeira leitura autenticada de `pablorgds@gmail.com` copia as duas para o Postgres só enquanto essa conta ainda é a semente.
+Impressoras e projetos ficam no Postgres do volume `custo-chapa-pg`. Cada conta tem as próprias impressoras e os próprios projetos. Os filamentos da conta ficam no mesmo Postgres. O navegador ainda guarda as chaves `custo-chapa-impressora` e `custo-chapa-projetos`; a primeira leitura autenticada de `pablorgds@gmail.com` copia as duas para o Postgres só enquanto essa conta ainda é a semente.
 
 | Chave | Arquivo puro | Adaptador |
 | --- | --- | --- |
 | `custo-chapa-impressora` | `src/lib/impressora-store.ts` | `src/lib/impressora.ts` |
 | `custo-chapa-projetos` | `src/lib/projetos-store.ts` | `src/lib/projetos.ts` |
+| filamentos da conta | `src/lib/filamento-store.ts` | `src/lib/filamento.ts` |
 
 `impressora.ts` e `projetos.ts` entregam a leitura e a gravação ao processo do app, que persiste no Postgres. A primeira pintura mostra “Lendo impressoras e projetos.” até essa leitura voltar.
 
@@ -96,3 +97,9 @@ Um projeto é uma impressão ou uma lista de mesas. A tabela `mesa` guarda cada 
 ```
 
 A lista ordena por `updatedAt` decrescente e, no empate, pelo nome em pt-BR. Ids repetidos na leitura ficam só com a primeira ocorrência. JSON inválido ou item sem `id` e `mode` some da lista. Duplicar copia o lote, inclusive as cores, o cliente e o purge, com o nome acrescido de “ (cópia)”. O purge é texto no projeto. Vazio é permitido e a conta lê zero. Cor única e mesas guardam o texto e não usam na conta. Um payload sem `purge` lê `""`. O cliente é `clientName` e `clientPhone`. O nome fica como foi digitado. O telefone na calculadora entra com a máscara `(xx) xxxxx-xxxx`. Um valor já gravado em outro formato permanece até a calculadora gravar de novo. Os dois podem ser `""`. Um payload sem esses campos lê os dois como `""`. O total continua fora do projeto.
+
+## Filamentos
+
+A tabela `filamento` guarda, por conta, `id`, `name`, `hex`, `price` e `posicao`. Não há gramas nem marca. A marca, quando a pessoa quer distingui-la, fica no nome. Sem filamento, a lista é vazia: a calculadora continua com o nome, a cor e o R$/kg digitados na peça ou na mesa.
+
+Escolher um filamento copia esses três textos para a cor ou para a mesa e não mexe nas gramas. O lote guarda a cópia. Mudar ou apagar o filamento depois não reescreve cor nem mesa já gravadas. Outra conta não lê a lista. Apagar a conta apaga os filamentos dela.

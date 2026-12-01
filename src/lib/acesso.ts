@@ -10,9 +10,10 @@ export type DecisaoGet =
   | { kind: "calculadora"; status: 200; ausente: boolean; sair: true }
   | { kind: "projetos"; status: 200; nomes: string[]; sair: true }
   | { kind: "configuracoes"; status: 200; sair: true }
+  | { kind: "filamentos"; status: 200; sair: true }
   | { kind: "usuarios"; status: 200; emails: string[]; sair: true; aviso: string | null }
 
-const ROTAS = new Set(["/", "/projetos", "/configuracoes", "/usuarios", "/entrar"])
+const ROTAS = new Set(["/", "/projetos", "/configuracoes", "/filamentos", "/usuarios", "/entrar"])
 
 export function tokenDoCookie(cookie: string | null) {
   if (!cookie) return null
@@ -46,6 +47,7 @@ export async function decidirGet(path: string, token: string | null, projetoId: 
     return { kind: "projetos", status: 200, nomes, sair: true }
   }
   if (path === "/configuracoes") return { kind: "configuracoes", status: 200, sair: true }
+  if (path === "/filamentos") return { kind: "filamentos", status: 200, sair: true }
   if (path === "/usuarios") {
     if (sessao.papel !== "admin") return { kind: "redirect", status: 307, location: "/" }
     const emails = await banco.listarOutrasContas(sessao.contaId)
