@@ -22,6 +22,8 @@ import {
   type EntryMode,
   type MesaDraft,
 } from "@/lib/custo"
+import { aplicarFilamento, type Filamento } from "@/lib/filamento-store"
+import { useFilamentos } from "@/lib/filamento"
 import { setActivePrinter, useLeitura, usePrinterStore } from "@/lib/impressora"
 import { activePrinterOf } from "@/lib/impressora-store"
 import { addMesa as gravarMesa, removeMesa as apagarMesa, writeProject, type Project } from "@/lib/projetos"
@@ -63,8 +65,43 @@ function showGrams(value: Amount) {
   return value === null ? "—" : formatGrams(value)
 }
 
+function EscolhaFilamento({
+  filaments,
+  testId,
+  onPick,
+}: {
+  filaments: Filamento[]
+  testId: string
+  onPick: (filamento: Filamento) => void
+}) {
+  if (filaments.length === 0) return null
+  return (
+    <div className="campo">
+      <Label htmlFor={testId}>Filamento do estoque</Label>
+      <select
+        id={testId}
+        className="border-input h-11 w-full rounded-md border bg-transparent px-3 text-sm"
+        value=""
+        onChange={(event) => {
+          const found = filaments.find((item) => item.id === event.target.value)
+          if (found) onPick(found)
+        }}
+        data-testid={testId}
+      >
+        <option value="">Escolher filamento</option>
+        {filaments.map((item) => (
+          <option key={item.id} value={item.id}>
+            {(item.name.trim() || "Sem nome") + (item.price ? ` · ${item.price} R$/kg` : "")}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 function ColorEditor({
   color,
+  filaments,
   onChange,
   onRemove,
   priceError,
@@ -72,6 +109,7 @@ function ColorEditor({
   showGrams,
 }: {
   color: ColorDraft
+  filaments: Filamento[]
   onChange: (id: string, patch: Partial<ColorDraft>) => void
   onRemove: (id: string) => void
   priceError: string | null
@@ -80,6 +118,14 @@ function ColorEditor({
 }) {
   return (
     <div className="grid gap-3 rounded-lg border p-3" data-testid={`cor-${color.id}`}>
+      <EscolhaFilamento
+        filaments={filaments}
+        testId={`cor-estoque-${color.id}`}
+        onPick={(filamento) => {
+          const next = aplicarFilamento(color, filamento)
+          onChange(color.id, { name: next.name, hex: next.hex, price: next.price })
+        }}
+      />
       <div className="flex items-end gap-3">
         <div className="campo">
           <Label htmlFor={`${color.id}-hex`}>Cor</Label>
@@ -203,6 +249,8 @@ function CalculadoraEditor({
   const router = useRouter()
   const printerStore = usePrinterStore()
   const printer = printerStore ? activePrinterOf(printerStore) : null
+  const leituraFilamento = useFilamentos()
+  const filaments = leituraFilamento.status === "pronto" ? leituraFilamento.filaments : []
   const [projectName, setProjectName] = useState(initial?.name ?? "")
   const [clientName, setClientName] = useState(initial?.clientName ?? "")
   const [clientPhone, setClientPhone] = useState(mascaraTelefone(initial?.clientPhone ?? ""))
@@ -691,6 +739,16 @@ function CalculadoraEditor({
                 />
                 {mesas.map((mesa) => (
                   <div key={mesa.id} className="grid gap-3 rounded-lg border p-3" data-testid={`mesa-${mesa.id}`}>
+                    <EscolhaFilamento
+                      filaments={filaments}
+                      testId={`mesa-estoque-${mesa.id}`}
+                      onPick={(filamento) => {
+                        setMesas((current) =>
+                          current.map((item) => (item.id === mesa.id ? aplicarFilamento(item, filamento) : item))
+                        )
+                        forgetIssue(`${mesa.id}-preco`)
+                      }}
+                    />
                     <div className="flex items-end gap-3">
                       <div className="campo">
                         <Label htmlFor={`${mesa.id}-hex`}>Cor</Label>
@@ -888,6 +946,7 @@ function CalculadoraEditor({
                   >
                     <ColorEditor
                       color={color}
+                      filaments={filaments}
                       onChange={updateColor}
                       onRemove={removeColor}
                       showGrams={colorMode === "multicolor"}

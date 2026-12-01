@@ -165,7 +165,7 @@ test.describe("banco", { concurrency: 1 }, () => {
         await client.query("DROP TRIGGER IF EXISTS rejeita_mesa ON mesa")
         await client.query("DROP TRIGGER IF EXISTS rejeita_conta_nova ON impressora")
         await client.query("DROP TRIGGER IF EXISTS rejeita_coeficiente ON impressora")
-        await client.query("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, conta")
+        await client.query("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, filamento, impressora, conta")
       }
     } finally {
       await client.end()
@@ -1354,7 +1354,7 @@ $$`)
 
   test("senha admin ausente vazia ou curta", async () => {
     for (const senha of [undefined, "", "1234567"] as const) {
-      await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, conta")
+      await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, filamento, impressora, conta")
       const resultado = await abrirBanco(url).garantirPrimeiraConta(senha)
       assert.equal(resultado.status, "senha-ruim")
       const n = await sql<{ n: number }>("SELECT count(*)::int AS n FROM conta")

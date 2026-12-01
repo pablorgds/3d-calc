@@ -2,6 +2,12 @@ import { AsyncLocalStorage } from "node:async_hooks"
 import { randomBytes, randomUUID } from "node:crypto"
 import { Pool, type PoolClient } from "pg"
 import {
+  apagarFilamento,
+  atualizarFilamento,
+  parseFilamento,
+  type Filamento,
+} from "./filamento-store"
+import {
   defaultPrinter,
   deletePrinter,
   insertPrinter,
@@ -35,6 +41,8 @@ function contaDoEscopo() {
 export type Resultado =
   | { status: "ok"; printers: PrinterStore; projects: Project[] }
   | { status: "erro" }
+
+export type ResultadoFilamento = { status: "ok"; filaments: Filamento[] } | { status: "erro" }
 
 export type SessaoConta = { contaId: string; email: string; papel: "admin" | "comum" }
 
@@ -73,6 +81,9 @@ export type Banco = {
   atualizarImpressora(id: string, patch: Partial<Omit<Printer, "id">>): Promise<Resultado>
   marcarImpressora(id: string): Promise<Resultado>
   marcarImpressoraDoProjeto(projectId: string): Promise<Resultado>
+  listarFilamentos(): Promise<ResultadoFilamento>
+  gravarFilamento(value: unknown): Promise<ResultadoFilamento>
+  apagarFilamento(id: string): Promise<ResultadoFilamento>
   garantirPrimeiraConta(senha: string | undefined): Promise<PrimeiraConta>
   criarConta(email: string, senha: string): Promise<ContaCriada>
   entrar(email: string, senha: string): Promise<Entrada>
@@ -98,6 +109,16 @@ const MESA = `CREATE TABLE IF NOT EXISTS mesa (
   grams text NOT NULL,
   posicao integer NOT NULL,
   PRIMARY KEY (projeto_id, id)
+)`
+
+const FILAMENTO = `CREATE TABLE IF NOT EXISTS filamento (
+  conta_id text NOT NULL REFERENCES conta (id),
+  id text NOT NULL,
+  name text NOT NULL,
+  hex text NOT NULL,
+  price text NOT NULL,
+  posicao integer NOT NULL,
+  PRIMARY KEY (conta_id, id)
 )`
 
 const COR = `CREATE TABLE IF NOT EXISTS cor (
@@ -315,6 +336,7 @@ async function garantirSchema(client: PoolClient) {
     )
     await client.query(MESA)
     await client.query(COR)
+    await client.query(FILAMENTO)
     return
   }
   const contaNaImpressora = await colunaConta(client, "impressora")
@@ -329,6 +351,7 @@ async function garantirSchema(client: PoolClient) {
   await migrarCliente(client)
   await migrarCoeficiente(client)
   await migrarPurge(client)
+  await client.query(FILAMENTO)
 }
 
 async function migrarCoeficiente(client: PoolClient) {
@@ -504,6 +527,41 @@ async function lerProjetos(client: PoolClient, contaId: string): Promise<Project
 
 async function lerTudo(client: PoolClient, contaId: string) {
   return { printers: await lerImpressoras(client, contaId), projects: await lerProjetos(client, contaId) }
+}
+
+async function lerFilamentos(client: PoolClient, contaId: string): Promise<Filamento[]> {
+  const lido = await client.query<{ id: string; name: string; hex: string; price: string }>(
+    "SELECT id, name, hex, price FROM filamento WHERE conta_id = $1 ORDER BY posicao, id",
+    [contaId]
+  )
+  return lido.rows.map((row) => ({ id: row.id, name: row.name, hex: row.hex, price: row.price }))
+}
+
+async function substituirFilamentos(client: PoolClient, contaId: string, list: Filamento[]) {
+  if (list.length === 0) {
+    await client.query("DELETE FROM filamento WHERE conta_id = $1", [contaId])
+    return
+  }
+  await client.query("DELETE FROM filamento WHERE conta_id = $1 AND NOT (id = ANY($2::text[]))", [
+    contaId,
+    list.map((item) => item.id),
+  ])
+  for (const [index, filament] of list.entries()) {
+    await client.query(
+      `INSERT INTO filamento (conta_id, id, name, hex, price, posicao)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (conta_id, id) DO UPDATE SET
+         name = EXCLUDED.name,
+         hex = EXCLUDED.hex,
+         price = EXCLUDED.price,
+         posicao = EXCLUDED.posicao`,
+      [contaId, filament.id, filament.name, filament.hex, filament.price, index]
+    )
+  }
+}
+
+async function estadoFilamento(client: PoolClient, contaId: string): Promise<ResultadoFilamento> {
+  return { status: "ok", filaments: await lerFilamentos(client, contaId) }
 }
 
 async function substituirImpressoras(client: PoolClient, contaId: string, store: PrinterStore) {
@@ -944,6 +1002,80 @@ function criar(pool: Pool, databaseUrl: string): Banco {
       }
     },
 
+    async listarFilamentos() {
+      const contaId = contaExigida()
+      if (!contaId) return { status: "erro" }
+      try {
+        return await comCliente(async (client) => {
+          await garantirSchema(client)
+          return estadoFilamento(client, contaId)
+        })
+      } catch (error) {
+        if (bancoIndisponivel(error)) {
+          avisarIndisponivel()
+          return { status: "erro" }
+        }
+        throw error
+      }
+    },
+
+    async gravarFilamento(value) {
+      const contaId = contaExigida()
+      if (!contaId) return { status: "erro" }
+      const filament = parseFilamento(value)
+      if (!filament) return { status: "erro" }
+      try {
+        return await comCliente(async (client) => {
+          await garantirSchema(client)
+          await client.query("BEGIN")
+          try {
+            const list = await lerFilamentos(client, contaId)
+            const next = list.some((item) => item.id === filament.id)
+              ? atualizarFilamento(list, filament.id, filament)
+              : [...list, filament]
+            await substituirFilamentos(client, contaId, next)
+            await client.query("COMMIT")
+            return estadoFilamento(client, contaId)
+          } catch (error) {
+            await rollback(client)
+            throw error
+          }
+        })
+      } catch (error) {
+        if (bancoIndisponivel(error)) {
+          avisarIndisponivel()
+          return { status: "erro" }
+        }
+        throw error
+      }
+    },
+
+    async apagarFilamento(id) {
+      const contaId = contaExigida()
+      if (!contaId) return { status: "erro" }
+      try {
+        return await comCliente(async (client) => {
+          await garantirSchema(client)
+          await client.query("BEGIN")
+          try {
+            const list = await lerFilamentos(client, contaId)
+            await substituirFilamentos(client, contaId, apagarFilamento(list, id))
+            await client.query("COMMIT")
+            return estadoFilamento(client, contaId)
+          } catch (error) {
+            await rollback(client)
+            throw error
+          }
+        })
+      } catch (error) {
+        if (bancoIndisponivel(error)) {
+          avisarIndisponivel()
+          return { status: "erro" }
+        }
+        throw error
+      }
+    },
+
     async garantirPrimeiraConta(senha) {
       try {
         return await comCliente(async (client) => {
@@ -1133,6 +1265,7 @@ function criar(pool: Pool, databaseUrl: string): Banco {
               return { status: "inalterado" as const }
             }
             await client.query("DELETE FROM projeto WHERE conta_id = $1", [linha.id])
+            await client.query("DELETE FROM filamento WHERE conta_id = $1", [linha.id])
             await client.query("DELETE FROM impressora_ativa WHERE conta_id = $1", [linha.id])
             await client.query("DELETE FROM impressora WHERE conta_id = $1", [linha.id])
             await client.query("DELETE FROM conta WHERE id = $1", [linha.id])
@@ -1242,6 +1375,18 @@ export function abrirBancoDoAmbiente(): Banco {
         return { status: "erro" }
       },
       async marcarImpressoraDoProjeto() {
+        avisarIndisponivel()
+        return { status: "erro" }
+      },
+      async listarFilamentos() {
+        avisarIndisponivel()
+        return { status: "erro" }
+      },
+      async gravarFilamento() {
+        avisarIndisponivel()
+        return { status: "erro" }
+      },
+      async apagarFilamento() {
         avisarIndisponivel()
         return { status: "erro" }
       },

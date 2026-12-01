@@ -9,7 +9,7 @@ Ideias anotadas. **Feito** já está no produto. **Aberto** ainda não é plano 
 | Orçamento em PDF ou texto | feito como texto copiado; PDF de fora |
 | Impressão falha | feito como coeficiente na impressora |
 | Purge | feito — campo opcional “Purge por troca (g)” só na impressão de várias cores |
-| Estoque de filamentos | aberto — R$/kg congelado na cor ou acompanha o cadastro |
+| Estoque de filamentos | feito — R$/kg copiado na cor ou na mesa; marca no nome |
 | Refugo | aberto — percentual das gramas ou gramas fixas no lote |
 | Mão de obra por hora | aberto — substitui o % ou a pessoa escolhe % ou R$/h |
 | Tarifa diferente por projeto | aberto — R$/kWh digitado no projeto ou cópia da tarifa da impressora |
@@ -104,11 +104,13 @@ Fora deste item, até alguém pedir: torre de purge com tempo próprio, e purge 
 
 Decidido no desenho: as gramas por troca são um número na calculadora, não um padrão da impressora. O campo é opcional e só aparece na impressão de várias cores.
 
-## Aberto
-
 ### Estoque de filamentos
 
-Status: aberto. Ainda não é plano nem código.
+Status: feito. O dono disse em 2026-12-01 para seguir o recomendado: o R$/kg fica copiado na cor ou na mesa, e a marca fica no nome.
+
+O que chegou: a conta cadastra filamentos com nome, cor e R$/kg em `/filamentos`. Na calculadora, escolher um copia esses três para a cor ou para a mesa e não mexe nas gramas. O lote guarda a cópia. Mudar ou apagar o cadastro não reescreve o lote. A fórmula não muda.
+
+Ideia, como estava anotada:
 
 A decidir: se o preço no estoque mudar depois, o lote já gravado guarda o R$/kg da hora em que a cor entrou, ou passa a acompanhar o cadastro — do jeito que a tarifa do projeto acompanha a impressora.
 
@@ -119,6 +121,10 @@ A conta não muda de forma. O material de uma cor continua gramas × (R$/kg ÷ 1
 Hoje cada cor do lote leva nome, amostra, R$/kg e gramas digitados na hora. O preço fica gravado na cor do projeto, não num cadastro.
 
 Fora deste item, até alguém pedir: quantidade em estoque, baixa de gramas ao imprimir, e rolo com peso diferente de 1 kg. O preço pago entra como R$/kg.
+
+Decidido: o preço congela na cópia. A marca não é coluna.
+
+## Aberto
 
 ### Refugo
 
