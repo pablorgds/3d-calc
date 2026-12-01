@@ -20,9 +20,9 @@
 ## Handoff
 
 **Feature**: filamento
-**Where**: Plan only. `.design/filamento.md` confirmed. `.specs/features/filamento/plan.md` awaiting review. No `checks.md`. No app code.
+**Where**: Plan approved. `.specs/features/filamento/checks.md` written, profile light, 45 checks. No app code yet.
 **In progress**: none
-**Next step**: owner reviews the plan
+**Next step**: one builder implements S1, then S2, then S3 against the checks
 **Blockers**: none
 **Uncommitted**: none
 **Branch**: cursor/filamento-plano-7e0b

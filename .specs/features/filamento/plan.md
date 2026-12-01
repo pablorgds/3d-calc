@@ -29,7 +29,7 @@ flowchart TD
 | domain | new term: `filamento` — cadastro da conta com nome, amostra, preço pago e marca, sem peso |
 | domain | existing term: Preço (R$/kg) da cor e da mesa continua o texto gravado nelas. Quem ramifica hoje: `custo.ts`, a calculadora e a lista. A escolha escreve esse texto. A conta não relê o filamento |
 | domain | existing term: marca não existia. Fica no filamento. Quem ramifica o texto do cliente: `vistas.ts`. O orçamento continua sem marca |
-| stored data | `filamento` nasce vazio. Ninguém casa cor antiga com cadastro. `cor`, `mesa` e `projeto` não são reescritos. Apagar a conta passa a levar os filamentos no mesmo commit |
+| stored data | `filamento` nasce vazio. Ninguém casa cor antiga com cadastro. `cor`, `mesa` e `projeto` não são reescritos. Apagar a conta passa a levar os filamentos no mesmo commit. A leitura ordena por nome em pt-BR e, no empate, pela marca |
 
 ## Relations
 
@@ -79,7 +79,7 @@ A conta tem a própria lista. Outra conta não vê. Cor e mesa já gravadas não
 12. IF a save has price `-1` THEN the system SHALL NOT persist a row and the price field SHALL show `Use zero ou um número positivo.`
 13. IF a save has hex `''`, name `PLA` and price `80` THEN the system SHALL NOT persist a row
 14. WHEN the add form is shown THEN the sample SHALL be `#78716c`
-15. WHEN the conta has (`PLA preto`, brand `A`, price `80`), (`PLA preto`, brand `B`, price `120`) and (`PETG`, brand `''`, price `90`) THEN the read order SHALL be `PLA preto`/`A`, then `PLA preto`/`B`, then `PETG`
+15. WHEN the conta has (`PLA preto`, brand `A`, price `80`), (`PLA preto`, brand `B`, price `120`) and (`PETG`, brand `''`, price `90`) THEN the read order SHALL be `PETG`, then `PLA preto`/`A`, then `PLA preto`/`B` — nome em pt-BR, marca no empate. O exemplo aprovado listava a ordem de inserção; PETG vem antes de PLA preto
 16. WHEN the same filamento id is saved with price `80` and then with price `90` THEN the conta SHALL have one row for that id and its price SHALL be `90`
 17. WHEN filamento `a` is removed and filamento `b` is saved at price `90` without rewriting the other rows THEN the next read SHALL contain `b` at price `90` and SHALL NOT contain `a`
 18. WHEN the only filamento is deleted THEN the next read SHALL return no filamento
