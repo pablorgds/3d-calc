@@ -231,22 +231,24 @@ export function ListaFilamentos() {
     )
   }
 
+  const filaments = leitura.filaments
+
   function aoApagar(id: string) {
-    const passo = aplicarCliqueApagar(leitura.filaments, pendente, id)
+    const passo = aplicarCliqueApagar(filaments, pendente, id)
     setPendente(passo.pendente)
     if (passo.lista.every((item) => item.id !== id)) void apagarFilamento(id)
   }
 
   return (
     <div className="pilha">
-      {leitura.filaments.length === 0 ? (
+      {filaments.length === 0 ? (
         <Card>
           <CardHeader>
             <CardDescription>{FRASE_FILAMENTO_VAZIO}</CardDescription>
           </CardHeader>
         </Card>
       ) : (
-        leitura.filaments.map((filamento) => (
+        filaments.map((filamento) => (
           <LinhaFilamento
             key={`${filamento.id}:${filamento.name}:${filamento.hex}:${filamento.price}:${filamento.brand}`}
             filamento={filamento}
