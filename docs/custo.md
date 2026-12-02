@@ -29,9 +29,9 @@ A mão de obra não entra na própria base. Vida útil `0` zera a depreciação 
 
 ## Mesas
 
-Um projeto com mesas não usa o modo da impressão única. Cada mesa é uma chapa: horas, minutos e um filamento, com preço por kg e gramas. A peça é a soma do material, da energia e da depreciação de cada chapa. A mão de obra é o percentual do projeto, uma vez, sobre essa soma. O lote é a peça vezes as cópias do produto.
+Um projeto com mesas não usa o modo da impressão única. Cada mesa é uma chapa: horas, minutos e um filamento, com preço por kg e gramas. O lote é a soma do material, da energia e da depreciação de cada chapa — a impressão completa das mesas. A mão de obra é o percentual do projeto, uma vez, sobre essa soma. As cópias do produto dividem o lote e devolvem o preço da peça.
 
-Cópias do produto precisam ser um inteiro maior que zero. Vazio, zero ou quebrado mantém a peça e deixa o lote sem total. Uma chapa com horas, minutos, preço ou gramas vazio ou inválido deixa a peça e o lote sem total. Nome vazio não impede o total. Zero em horas, minutos, preço e gramas fecha a chapa em zero. Vida útil `0` zera a depreciação da soma.
+Cópias do produto precisam ser um inteiro maior que zero. Vazio, zero ou quebrado mantém o lote e deixa a peça sem total (`blockedByCopies`). Uma chapa com horas, minutos, preço ou gramas vazio ou inválido deixa a peça e o lote sem total. Nome vazio não impede o total. Zero em horas, minutos, preço e gramas fecha a chapa em zero. Vida útil `0` zera a depreciação da soma.
 
 Sem mesas, a conta continua a da impressão única.
 

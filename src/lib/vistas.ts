@@ -40,10 +40,10 @@ export function vistaCarregamento(tela: TelaBanco, status: "lendo" | "erro") {
 }
 
 export const FRASE_MESAS =
-  "Cada mesa: um tempo e um filamento. A peça soma; as cópias multiplicam."
+  "Cada mesa: um tempo e um filamento. O lote soma; as cópias dividem."
 export const FRASE_VARIAS_CORES = "Esta impressão tem várias cores num tempo só. A mesa leva uma cor."
 export const AVISO_COPIAS_PRODUTO =
-  "Custo do lote bloqueado. Cópias do produto precisa ser um inteiro maior que zero."
+  "Custo por peça bloqueado. Cópias do produto precisa ser um inteiro maior que zero."
 export const ROTULO_MAO_DE_OBRA = "Mão de obra (%)"
 export const ROTULO_COEFICIENTE = "Coeficiente de erro (%)"
 export const LEGENDA_LOTE = "lote, tarifa atual"

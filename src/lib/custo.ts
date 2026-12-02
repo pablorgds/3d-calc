@@ -194,24 +194,24 @@ function calculateMesas(input: CalcInput): CalcResult {
   const copiesFecham = input.copies.status === "ok" && input.copies.value > 0
   const piece = emptySide()
   const lot = emptySide()
-  lot.blockedByCopies = !copiesFecham
+  piece.blockedByCopies = !copiesFecham
   if (baseFecha) {
-    piece.minutes = minutes
-    piece.grams = grams
-    piece.material = material
-    piece.energy = energy
-    piece.depreciation = depreciation
-    piece.labor = labor
-    piece.total = total
+    lot.minutes = minutes
+    lot.grams = grams
+    lot.material = material
+    lot.energy = energy
+    lot.depreciation = depreciation
+    lot.labor = labor
+    lot.total = total
     if (copiesFecham && input.copies.status === "ok") {
       const fator = input.copies.value
-      lot.minutes = minutes * fator
-      lot.grams = grams * fator
-      lot.material = material * fator
-      lot.energy = energy * fator
-      lot.depreciation = depreciation * fator
-      lot.labor = labor === null ? null : labor * fator
-      lot.total = total === null ? null : total * fator
+      piece.minutes = minutes / fator
+      piece.grams = grams / fator
+      piece.material = material / fator
+      piece.energy = energy / fator
+      piece.depreciation = depreciation / fator
+      piece.labor = labor === null ? null : labor / fator
+      piece.total = total === null ? null : total / fator
     }
     piece.total = totalComCoeficiente(piece.total, input.coefficient)
     lot.total = totalComCoeficiente(lot.total, input.coefficient)

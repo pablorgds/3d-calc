@@ -158,12 +158,12 @@ function projetoVista(overrides: Partial<Project> = {}): Project {
   }
 }
 
-test("copias invalidas bloqueiam o lote", () => {
+test("copias invalidas bloqueiam a peca", () => {
   for (const copies of ["", "0", "2,5"]) {
     assert.equal(avisoCopiasProduto(copies), AVISO_COPIAS_PRODUTO)
     assert.equal(
       avisoCopiasProduto(copies),
-      "Custo do lote bloqueado. Cópias do produto precisa ser um inteiro maior que zero."
+      "Custo por peça bloqueado. Cópias do produto precisa ser um inteiro maior que zero."
     )
   }
   assert.equal(avisoCopiasProduto("1"), null)
@@ -293,7 +293,7 @@ test("modos da impressao unica", () => {
 test("frase de cada mesa", () => {
   assert.equal(
     FRASE_MESAS,
-    "Cada mesa: um tempo e um filamento. A peça soma; as cópias multiplicam."
+    "Cada mesa: um tempo e um filamento. O lote soma; as cópias dividem."
   )
   assert.equal(fichaCalculadora(true, "peca").frase, FRASE_MESAS)
   assert.match(fonte("src/components/calculadora.tsx"), /ficha\.frase/)
@@ -560,15 +560,15 @@ test("texto sem por peca com copias 0", () => {
 
 test("sem botao quando o lote nao fecha", () => {
   const project = projetoVista({
-    copies: "0",
+    copies: "2",
     labor: "10",
     mesas: [
       mesa({ id: "a", hours: "0", minutes: "0", grams: "1000", price: "100" }),
-      mesa({ id: "b", hours: "0", minutes: "0", grams: "1000", price: "100" }),
+      mesa({ id: "b", hours: "0", minutes: "0", grams: "", price: "100" }),
     ],
   })
   const result = calculate(draftToCalcInput(project, prova))
-  assert.equal(result.piece.total !== null, true)
+  assert.equal(result.piece.total, null)
   assert.equal(result.lot.total, null)
   assert.equal(podeCopiarOrcamento(result.lot.total), false)
 })
@@ -793,15 +793,16 @@ test("barra lote com total fechado", () => {
 
 test("barra lote sem copiar quando lote aberto", () => {
   const project = projetoVista({
-    copies: "0",
+    copies: "2",
     labor: "10",
     mesas: [
       mesa({ id: "a", hours: "0", minutes: "0", grams: "1000", price: "100" }),
-      mesa({ id: "b", hours: "0", minutes: "0", grams: "1000", price: "100" }),
+      mesa({ id: "b", hours: "0", minutes: "0", grams: "1000", price: "" }),
     ],
   })
   const result = calculate(draftToCalcInput(project, prova))
   assert.equal(result.lot.total, null)
+  assert.equal(result.piece.total, null)
   assert.equal(podeCopiarOrcamento(result.lot.total), false)
   const calculadora = fonte("src/components/calculadora.tsx")
   const barra = calculadora.indexOf('data-testid="barra-lote"')
@@ -841,7 +842,7 @@ test("aviso curto peca unica", () => {
 })
 
 test("frase mesas curta", () => {
-  assert.equal(FRASE_MESAS, "Cada mesa: um tempo e um filamento. A peça soma; as cópias multiplicam.")
+  assert.equal(FRASE_MESAS, "Cada mesa: um tempo e um filamento. O lote soma; as cópias dividem.")
   assert.equal(fichaCalculadora(true, "peca").frase, FRASE_MESAS)
 })
 
