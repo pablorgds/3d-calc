@@ -1,6 +1,6 @@
 # Backlog
 
-Ideias anotadas. **Feito** já está no produto. **Aberto** ainda não é plano nem código. O texto de cada ideia fica abaixo do status.
+Ideias anotadas. **Feito** já está no produto. **Desenhado** tem documento em `.design/` e ainda não é plano nem código. **Aberto** ainda não é plano nem código. O texto de cada ideia fica abaixo do status.
 
 | Item | Status |
 | --- | --- |
@@ -9,7 +9,7 @@ Ideias anotadas. **Feito** já está no produto. **Aberto** ainda não é plano 
 | Orçamento em PDF ou texto | feito como texto copiado; PDF de fora |
 | Impressão falha | feito como coeficiente na impressora |
 | Purge | feito — campo opcional “Purge por troca (g)” só na impressão de várias cores |
-| Estoque de filamentos | aberto — R$/kg congelado na cor ou acompanha o cadastro |
+| Estoque de filamentos | desenhado — R$/kg copiado na hora da escolha |
 | Refugo | aberto — percentual das gramas ou gramas fixas no lote |
 | Mão de obra por hora | aberto — substitui o % ou a pessoa escolhe % ou R$/h |
 | Tarifa diferente por projeto | aberto — R$/kWh digitado no projeto ou cópia da tarifa da impressora |
@@ -108,9 +108,9 @@ Decidido no desenho: as gramas por troca são um número na calculadora, não um
 
 ### Estoque de filamentos
 
-Status: aberto. Ainda não é plano nem código.
+Status: desenhado ([.design/filamento.md](../.design/filamento.md), 2026-12-01). Ainda não é plano nem código.
 
-A decidir: se o preço no estoque mudar depois, o lote já gravado guarda o R$/kg da hora em que a cor entrou, ou passa a acompanhar o cadastro — do jeito que a tarifa do projeto acompanha a impressora.
+Decidido no desenho: o lote guarda o R$/kg da hora em que o filamento foi escolhido. Mudar o cadastro depois não reescreve a cor nem a mesa.
 
 Cadastrar os filamentos que estão em casa: cor, preço pago e marca. Na calculadora, ao colocar um desses filamentos numa cor do objeto, o preço já vem preenchido e o total usa esse valor.
 
