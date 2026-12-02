@@ -49,13 +49,13 @@ test("adapters pelo servidor", () => {
 })
 
 test("dados cada conta", () => {
-  assert.match(fonte("docs/dados.md"), /cada conta tem as próprias impressoras e os próprios projetos/i)
+  assert.match(fonte("docs/dados.md"), /cada conta tem as próprias impressoras, os próprios projetos e os próprios filamentos/i)
 })
 
 test("arquitetura entrar 307", () => {
   const texto = fonte("docs/arquitetura.md")
   assert.match(texto, /\/entrar/)
-  assert.match(texto, /\/`, `\/projetos`, `\/configuracoes` e `\/usuarios` respondem 307 para `\/entrar` sem `sessao` válida/)
+  assert.match(texto, /\/`, `\/projetos`, `\/filamentos`, `\/configuracoes` e `\/usuarios` respondem 307 para `\/entrar` sem `sessao` válida/)
 })
 
 test("agents pede a conta", () => {

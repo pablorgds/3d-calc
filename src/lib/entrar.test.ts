@@ -193,7 +193,7 @@ test.beforeEach(async () => {
   process.env.SENHA_ADMIN = "segredo-inicial"
   delete process.env.ORIGEM_PUBLICA
   const existe = await sql<{ nome: string | null }>("SELECT to_regclass('public.conta') AS nome")
-  if (existe.rows[0]?.nome) await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, conta")
+  if (existe.rows[0]?.nome) await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, filamento, conta")
 })
 
 test("get / sem cookie 307", async () => {
@@ -218,6 +218,25 @@ test("get /usuarios sem cookie 307", async () => {
   const resposta = await pedir("/usuarios")
   assert.equal(resposta.status, 307)
   assert.equal(resposta.headers.get("location"), "/entrar")
+})
+
+test("filamento sem cookie 307", async () => {
+  const resposta = await pedir("/filamentos")
+  assert.equal(resposta.status, 307)
+  assert.equal(resposta.headers.get("location"), "/entrar")
+})
+
+test("filamento comum 200", async () => {
+  await criarParaTeste("comum-filamento@example.com", "senha-oito")
+  const entrada = await formulario("entrar", "comum-filamento@example.com", "senha-oito")
+  const resposta = await pedir("/filamentos", { headers: { cookie: `sessao=${tokenDe(cookieDe(entrada))}` } })
+  assert.equal(resposta.status, 200)
+})
+
+test("filamento admin 200", async () => {
+  const entrada = await formulario("entrar", "pablorgds@gmail.com", "segredo-inicial")
+  const resposta = await pedir("/filamentos", { headers: { cookie: `sessao=${tokenDe(cookieDe(entrada))}` } })
+  assert.equal(resposta.status, 200)
 })
 
 test("get /entrar 200 titulo Entrar", async () => {
@@ -280,7 +299,7 @@ test("entrar falta a senha da primeira conta", async () => {
   const anterior = process.env.SENHA_ADMIN
   try {
     for (const senha of [undefined, "", "1234567"] as const) {
-      await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, conta")
+      await sql("TRUNCATE sessao, impressora_ativa, cor, mesa, projeto, impressora, filamento, conta")
       if (senha === undefined) delete process.env.SENHA_ADMIN
       else process.env.SENHA_ADMIN = senha
       const resposta = await pedir("/entrar")

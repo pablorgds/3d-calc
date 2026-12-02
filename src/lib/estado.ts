@@ -1,13 +1,14 @@
+import type { Filamento } from "./filamento-store"
 import type { PrinterStore } from "./impressora-store"
 import type { Project } from "./projetos-store"
 
 export type Leitura =
   | { status: "lendo" }
   | { status: "erro" }
-  | { status: "pronto"; printers: PrinterStore; projects: Project[] }
+  | { status: "pronto"; printers: PrinterStore; projects: Project[]; filaments: Filamento[] }
 
 export type ResultadoBanco =
-  | { status: "ok"; printers: PrinterStore; projects: Project[] }
+  | { status: "ok"; printers: PrinterStore; projects: Project[]; filaments: Filamento[] }
   | { status: "erro" }
   | { status: "rejeitado" }
 
@@ -32,7 +33,12 @@ export function assinarEstado(ouvir: () => void) {
 
 export function aplicarResultado(resultado: ResultadoBanco) {
   if (resultado.status === "ok") {
-    publicarEstado({ status: "pronto", printers: resultado.printers, projects: resultado.projects })
+    publicarEstado({
+      status: "pronto",
+      printers: resultado.printers,
+      projects: resultado.projects,
+      filaments: resultado.filaments,
+    })
   }
   if (resultado.status === "erro") publicarEstado({ status: "erro" })
 }

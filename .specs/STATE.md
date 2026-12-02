@@ -15,13 +15,14 @@
 | AD-009 | The client is the name and phone stored on `projeto`, both empty text allowed. There is no `cliente` table. A later feature must not add a shared client row unless the owner asks for one phone that changes in one place across lotes. The orçamento is a reading of the calculator and `projeto` stores no total. | The owner confirmed `.design/orcamento.md` on 2026-10-26. A shared client, or a total column, would freeze or fan out data the list still recomputes from the printer tariff. | active | 2026-10-26 |
 | AD-010 | The coeficiente is text on `impressora`, empty meaning zero. It scales only the money total of peça and lote: the closed sum divided by (1 − coefficient/100). Material, energy, depreciation, labor, minutes and grams stay unscaled. A later feature that adds cost adds it to that sum before the coefficient, and must not scale the displayed lines or store the total on `projeto`. | The owner confirmed `.design/coeficiente.md` on 2026-10-26. Scaling the lines would make material stop being grams times price. A coefficient on `projeto` would stop the list from following the printer. | active | 2026-10-27 |
 | AD-011 | Purge grams per swap are text on `projeto`, empty meaning zero. On a multicolor print they are reais on each incoming color: max(0, N−1) swaps, and the weight line stays the typed color grams. Mesas and single color do not read the text. A later feature must not move this number onto `impressora`, add a per-swap field, put the grams on the weight line, or store the total on `projeto`. | The owner confirmed `.design/purge.md` on 2026-10-29, including decision 5: the field is optional because he will not always have a value. A printer default or a weight that includes purge would price a print he left empty, or stop the weight being the typed grams. | active | 2026-10-29 |
+| AD-012 | A `filamento` belongs to one conta and has no weight. Choosing one copies `name`, `hex` and `price` onto `cor` or `mesa` as text. Those rows do not reference `filamento`. A later feature must not add that reference, must not recompute a saved lot's R$/kg from the catalog, and must not let the admin read another conta's filamentos. A read or write of filamentos carries a `sessao` for one conta. | The owner confirmed `.design/filamento.md` on 2026-12-01. Following the printer tariff would reprice saved lots. AD-004 keeps cor and mesa as their own records. AD-006 already forbids an admin bypass over another conta's rows. | active | 2026-12-01 |
 
 ## Handoff
 
-**Feature**: purge
-**Where**: Plan only. `.design/purge.md` marked confirmed. No `checks.md`. No app code.
+**Feature**: filamento
+**Where**: Verified. `.specs/features/filamento/verification.md` PASS, 45/45, profile light, range `2e74a30..650bcd1`.
 **In progress**: none
-**Next step**: owner reviews the plan
+**Next step**: none
 **Blockers**: none
 **Uncommitted**: none
-**Branch**: cursor/purge-plan-e98a
+**Branch**: cursor/filamento-plano-7e0b

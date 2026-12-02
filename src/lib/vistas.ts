@@ -14,9 +14,11 @@ export const LEDE_PROJETOS =
 export const LEDE_CONFIG =
   "A K2 Pro já vem preenchida: 150 W, R$ 1,18 por kWh, R$ 7.979 e 3.000 horas. Dá para ter mais de uma máquina; a calculadora usa a marcada. A tarifa fica na impressora, no banco deste computador."
 export const LEDE_USUARIOS =
-  "Contas desta máquina, fora a sua. Incluir cria o e-mail e a senha. A senha nova vale no próximo entrar. Apagar tira a conta, as impressoras e os projetos dela."
+  "Contas desta máquina, fora a sua. Incluir cria o e-mail e a senha. A senha nova vale no próximo entrar. Apagar tira a conta, as impressoras, os projetos e os filamentos dela."
 
-export type TelaBanco = "calculadora" | "projetos" | "configuracoes"
+export const FRASE_APAGAR_CONTA = "Apagar tira as impressoras, os projetos e os filamentos desta conta."
+
+export type TelaBanco = "calculadora" | "projetos" | "configuracoes" | "filamentos"
 
 export function vistaCarregamento(tela: TelaBanco, status: "lendo" | "erro") {
   if (status === "erro") {

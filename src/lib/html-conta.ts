@@ -43,6 +43,7 @@ export function htmlConta(decisao: DecisaoGet) {
     return `${sair()}<main><h1>Projetos</h1><ul>${itens}</ul></main>`
   }
   if (decisao.kind === "configuracoes") return `${sair()}<main><h1>Configurações</h1></main>`
+  if (decisao.kind === "filamentos") return `${sair()}<main><h1>Filamentos</h1></main>`
   if (decisao.kind === "usuarios") return usuarios(decisao.emails, decisao.aviso)
   return ""
 }

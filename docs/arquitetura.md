@@ -10,14 +10,15 @@ Next.js 16 (App Router), React 19, Tailwind CSS 4 e componentes no estilo shadcn
 | `/criar` | `src/app/criar/page.tsx` | redireciona para `/entrar` |
 | `/` | `src/app/page.tsx` | `Calculadora` |
 | `/projetos` | `src/app/projetos/page.tsx` | `ListaProjetos` |
+| `/filamentos` | `src/app/filamentos/page.tsx` | `ListaFilamentos` |
 | `/configuracoes` | `src/app/configuracoes/page.tsx` | `ConfiguracoesForm` |
 | `/usuarios` | `src/app/usuarios/page.tsx` | `ListaUsuarios` |
 
-`/`, `/projetos`, `/configuracoes` e `/usuarios` respondem 307 para `/entrar` sem `sessao` válida. `/usuarios` com papel `comum` responde 307 para `/`. GET `/criar` responde 307 para `/entrar`.
+`/`, `/projetos`, `/filamentos`, `/configuracoes` e `/usuarios` respondem 307 para `/entrar` sem `sessao` válida. `/usuarios` com papel `comum` responde 307 para `/`. GET `/criar` responde 307 para `/entrar`.
 
-A calculadora lê `?projeto=` no server component e passa o id adiante. A `key` do componente muda com o id, então abrir outro projeto remonta o formulário. Projetos, Configurações e Usuários só renderizam um `PageIntro` e o cliente.
+A calculadora lê `?projeto=` no server component e passa o id adiante. A `key` do componente muda com o id, então abrir outro projeto remonta o formulário. Projetos, Filamentos, Configurações e Usuários só renderizam um `PageIntro` e o cliente.
 
-`src/app/layout.tsx` coloca o `SiteHeader` e o idioma `pt-BR`. A navegação é Calculadora, Projetos, Configurações e, no papel `admin`, Usuários, na mesma linha do e-mail da conta e de Sair. Em `/entrar` e `/criar` essa linha não aparece. Largura máxima `max-w-5xl`. Controles de ação usam altura `h-11`. Usuários inclui conta, grava senha nova e apaga conta. Configurações fica com as máquinas.
+`src/app/layout.tsx` coloca o `SiteHeader` e o idioma `pt-BR`. A navegação é Calculadora, Projetos, Filamentos, Configurações e, no papel `admin`, Usuários, na mesma linha do e-mail da conta e de Sair. Em `/entrar` e `/criar` essa linha não aparece. Largura máxima `max-w-5xl`. Controles de ação usam altura `h-11`. Usuários inclui conta, grava senha nova e apaga conta. Configurações fica com as máquinas. Filamentos guarda nome, cor, preço pago e marca da conta.
 
 `src/components/ui` é primitivo visual. Não coloque regra de precificação ali.
 

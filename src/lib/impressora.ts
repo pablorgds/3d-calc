@@ -63,7 +63,12 @@ function comStore(next: (store: PrinterStore) => PrinterStore) {
   const vista = revisao.tocar()
   const atual = lerEstado()
   if (atual.status === "pronto") {
-    publicarEstado({ status: "pronto", printers: next(atual.printers), projects: atual.projects })
+    publicarEstado({
+      status: "pronto",
+      printers: next(atual.printers),
+      projects: atual.projects,
+      filaments: atual.filaments,
+    })
   }
   return vista
 }

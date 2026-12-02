@@ -20,7 +20,10 @@ export function ListaProjetos({
   inicial?: { printers: PrinterStore; projects: Project[] } | null
 }) {
   const aoVivo = useLeitura()
-  const leitura = aoVivo.status === "lendo" && inicial ? { status: "pronto" as const, ...inicial } : aoVivo
+  const leitura =
+    aoVivo.status === "lendo" && inicial
+      ? { status: "pronto" as const, printers: inicial.printers, projects: inicial.projects, filaments: [] }
+      : aoVivo
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
 
   if (leitura.status === "erro") {
