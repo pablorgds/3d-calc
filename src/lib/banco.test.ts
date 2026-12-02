@@ -835,8 +835,8 @@ $$`)
     assert.equal(salvo.mesas?.length, 1)
     assert.equal(salvo.copies, "4")
     const valores = precos(salvo, cem)
-    perto(valores.piece, 2.52)
-    perto(valores.lot, 10.08)
+    perto(valores.lot, 2.52)
+    perto(valores.piece, 0.63)
   })
 
   test("remove mesa fechada e recalcula", async () => {
@@ -1036,8 +1036,8 @@ $$`)
     assert.equal(copia.name, "Suporte (cópia)")
     assert.notEqual(copia.id, "p1")
     const valores = precos(copia, mil)
-    assert.equal(valores.piece, 4)
-    assert.equal(valores.lot, 8)
+    assert.equal(valores.lot, 4)
+    assert.equal(valores.piece, 2)
   })
 
   test("apagar projeto apaga mesas", async () => {

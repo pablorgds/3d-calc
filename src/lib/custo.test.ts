@@ -180,14 +180,22 @@ test("duas mesas peca total 4", () => {
   assert.equal(result.piece.total, 4)
 })
 
-test("duas mesas lote total 8", () => {
+test("duas mesas: o lote é a soma e as cópias dividem a peça", () => {
   const result = contaMesas([chapa({ id: "a" }), chapa({ id: "b" })], { copies: "2" })
   assert.equal(result.lot.material, 0)
-  assert.equal(result.lot.energy, 4)
-  assert.equal(result.lot.depreciation, 4)
+  assert.equal(result.lot.energy, 2)
+  assert.equal(result.lot.depreciation, 2)
   assert.equal(result.lot.labor, 0)
-  assert.equal(result.lot.total, 8)
-  assert.equal(result.lot.minutes, 240)
+  assert.equal(result.lot.total, 4)
+  assert.equal(result.lot.minutes, 120)
+  assert.equal(result.piece.material, 0)
+  assert.equal(result.piece.energy, 1)
+  assert.equal(result.piece.depreciation, 1)
+  assert.equal(result.piece.labor, 0)
+  assert.equal(result.piece.total, 2)
+  assert.equal(result.piece.minutes, 60)
+  assert.equal(result.piece.grams, 0)
+  assert.equal(result.lot.grams, 0)
 })
 
 test("duas mesas material 220", () => {
@@ -216,11 +224,13 @@ test("mesa aberta anula os totais", () => {
   }
 })
 
-test("copias invalidas mantem a peca", () => {
+test("copias invalidas mantem o lote e bloqueiam a peca", () => {
   for (const copies of ["", "0", "2,5"]) {
     const result = contaMesas([chapa({ id: "a" }), chapa({ id: "b" })], { copies })
-    assert.equal(result.piece.total, 4, copies)
-    assert.equal(result.lot.total, null, copies)
+    assert.equal(result.lot.total, 4, copies)
+    assert.equal(result.lot.minutes, 120, copies)
+    assert.equal(result.piece.total, null, copies)
+    assert.equal(result.piece.blockedByCopies, true, copies)
   }
 })
 
@@ -268,6 +278,22 @@ test("impressao sem mesas 1.86 e 3.72", () => {
   assert.equal(result.piece.total, 1.86)
   assert.equal(result.lot.total, 3.72)
   assert.equal(result.mesas, false)
+})
+
+test("quatro mesas de 4 h: o lote fica em 4 h e as cópias dividem a peça", () => {
+  const result = contaMesas(
+    [
+      chapa({ id: "a", hours: "1", minutes: "43" }),
+      chapa({ id: "b", hours: "1", minutes: "43" }),
+      chapa({ id: "c", hours: "0", minutes: "5" }),
+      chapa({ id: "d", hours: "0", minutes: "29" }),
+    ],
+    { copies: "8" }
+  )
+  assert.equal(result.lot.minutes, 240)
+  assert.equal(result.piece.minutes, 30)
+  assert.equal(result.lot.total, 8)
+  assert.equal(result.piece.total, 1)
 })
 
 test("mesa zerada fecha em 0", () => {
@@ -412,15 +438,15 @@ test("mesas com coeficiente 20", () => {
       { watts: "100", energyPrice: "1", printerPrice: "1000", lifeHours: "1000", coefficient: "20" }
     )
   )
-  assert.equal(dinheiro(result.piece.material), formatBRL(80))
-  assert.equal(dinheiro(result.lot.material), formatBRL(160))
-  assert.equal(dinheiro(result.piece.labor), formatBRL(8))
-  assert.equal(dinheiro(result.lot.labor), formatBRL(16))
-  assert.equal(dinheiro(result.piece.total), formatBRL(110))
-  assert.equal(dinheiro(result.lot.total), formatBRL(220))
+  assert.equal(dinheiro(result.lot.material), formatBRL(80))
+  assert.equal(dinheiro(result.piece.material), formatBRL(40))
+  assert.equal(dinheiro(result.lot.labor), formatBRL(8))
+  assert.equal(dinheiro(result.piece.labor), formatBRL(4))
+  assert.equal(dinheiro(result.lot.total), formatBRL(110))
+  assert.equal(dinheiro(result.piece.total), formatBRL(55))
 })
 
-test("mesas sem copias fecham a peca", () => {
+test("mesas sem copias fecham o lote", () => {
   const chapaProva = (id: string): MesaDraft => ({
     id,
     hours: "0",
@@ -446,8 +472,9 @@ test("mesas sem copias fecham a peca", () => {
       { watts: "100", energyPrice: "1", printerPrice: "1000", lifeHours: "1000", coefficient: "20" }
     )
   )
-  assert.equal(dinheiro(result.piece.total), formatBRL(110))
-  assert.equal(dinheiro(result.lot.total), "—")
+  assert.equal(dinheiro(result.lot.total), formatBRL(110))
+  assert.equal(dinheiro(result.piece.total), "—")
+  assert.equal(result.piece.blockedByCopies, true)
 })
 
 test("mao de obra vazia nao fecha com coeficiente", () => {
